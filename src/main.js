@@ -30,9 +30,23 @@ function setProgress(p) {
   pre.bar.style.transform = `scaleX(${p})`; pre.pct.textContent = Math.round(p * 100);
   pre.fill.style.clipPath = `inset(0 ${100 - p * 100}% 0 0)`; pre.hex.style.setProperty('--lit', `${10 + p * 90}%`);
 }
+// Deep link: an ad or post can open the site on one section (#tint, #thermo, #ppf, ...) or with ?go=tint. While the preloader is up
+// the page is only one screen tall, so the browser's own jump to #section is lost (phone in-app browsers never retry it) and ad
+// tracking tags sometimes end up inside the hash ("#thermo?utm_..."). So the section is found here and scrolled to once the page is ready.
+function deepTarget() {
+  const raw = decodeURIComponent(location.hash.slice(1) || params.get('go') || '');
+  const id = raw.split(/[?&=/]/)[0];
+  return id ? document.getElementById(id) : null;
+}
+function jumpToDeepLink() {
+  const el = deepTarget(); if (!el) return;
+  const go = () => { const y = Math.round(el.getBoundingClientRect().top + window.scrollY); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y); onScroll(); };
+  go(); setTimeout(go, 700);                                     // once more after the first frames have laid out
+}
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function ready() {
   setProgress(1);
-  setTimeout(() => { document.body.classList.remove('is-loading'); document.body.classList.add('is-ready'); lenis?.start(); onScroll(); }, 300);
+  setTimeout(() => { document.body.classList.remove('is-loading'); document.body.classList.add('is-ready'); lenis?.start(); onScroll(); jumpToDeepLink(); }, 300);
 }
 
 /* ---------------- smooth scroll ---------------- */

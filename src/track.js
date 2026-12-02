@@ -5,6 +5,7 @@
 export const PIXEL_ID = '40239716079008640';                        // "WrapFinest Website (Business)", business wrapfinestph, ad account 1579282513342630
 const SRC_KEY = 'wf-src-v1', SRC_DAYS = 30;
 const params = new URLSearchParams(location.search);
+const hashParams = new URLSearchParams(location.hash.includes('?') ? location.hash.split('?').slice(1).join('?') : '');   // tags that ended up after the #section
 const local = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
 const off = params.has('notrack') || (local && !params.has('track'));
 
@@ -27,7 +28,7 @@ export function track(name, data = {}, eventID) { fbq('track', name, data, event
 function readSource() { try { const s = JSON.parse(localStorage.getItem(SRC_KEY) || 'null'); return s && Date.now() - s.first.t < SRC_DAYS * 864e5 ? s : null; } catch { return null; } }
 function captureSource() {
   const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'ttclid', 'via'];
-  const hit = {}; for (const k of keys) if (params.get(k)) hit[k] = params.get(k).slice(0, 200);
+  const hit = {}; for (const k of keys) { const v = params.get(k) || hashParams.get(k); if (v) hit[k] = v.slice(0, 200); }
   let ref = ''; try { ref = document.referrer && new URL(document.referrer).hostname !== location.hostname && !/github\.io$/.test(new URL(document.referrer).hostname) ? new URL(document.referrer).hostname : ''; } catch { /* no referrer */ }
   const now = { ...hit, ref, page: location.pathname + location.search.slice(0, 200), t: Date.now() };
   const s = readSource();
