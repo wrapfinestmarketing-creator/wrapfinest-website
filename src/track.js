@@ -2,7 +2,7 @@
 // server as well (Conversions API, functions/api/lead.js on Cloudflare Pages), so leads still count when the browser
 // blocks the pixel. Turned off with ?notrack (tests) and on localhost.
 
-export const PIXEL_ID = '1137726062348177';                         // "WrapFinest Website", Meta ad account 288888353
+export const PIXEL_ID = '40239716079008640';                        // "WrapFinest Website (Business)", business wrapfinestph, ad account 1579282513342630
 const SRC_KEY = 'wf-src-v1', SRC_DAYS = 30;
 const params = new URLSearchParams(location.search);
 const local = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);

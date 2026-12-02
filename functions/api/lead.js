@@ -3,7 +3,7 @@
 // same event id, so Meta counts it once but still sees it when the browser blocked the pixel.
 // Needs the secret META_CAPI_TOKEN (Cloudflare Pages > Settings > Variables and Secrets). Optional: META_TEST_CODE,
 // the code from Events Manager > Test events, while testing.
-const PIXEL_ID = '1137726062348177';
+const PIXEL_ID = '40239716079008640';
 const GRAPH = 'https://graph.facebook.com/v21.0';
 
 const enc = new TextEncoder();

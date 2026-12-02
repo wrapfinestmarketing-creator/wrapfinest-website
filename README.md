@@ -12,7 +12,7 @@ Scroll-driven cinematic site for WrapFinest (Bacolor, Pampanga): paint protectio
 
 ## Ad tracking
 
-- `src/track.js`: the Meta Pixel (dataset "WrapFinest Website", 1137726062348177, ad account 288888353). It sends PageView, ViewContent per section, CustomizeProduct (finish, tint and Thermoshield X choices), AddToCart (accessories), Contact (phone, Messenger, email taps) and Lead (quote form). It also keeps the ad or link a visitor came from (utm tags, fbclid) and adds it to the quote email as "Came from". Off on localhost unless `?track`; `?notrack` turns it off anywhere.
+- `src/track.js`: the Meta Pixel (dataset "WrapFinest Website (Business)", 40239716079008640, owned by the wrapfinestph business; ad account 1579282513342630). It sends PageView, ViewContent per section, CustomizeProduct (finish, tint and Thermoshield X choices), AddToCart (accessories), Contact (phone, Messenger, email taps) and Lead (quote form). It also keeps the ad or link a visitor came from (utm tags, fbclid) and adds it to the quote email as "Came from". Off on localhost unless `?track`; `?notrack` turns it off anywhere.
 - `functions/api/lead.js`: Cloudflare Pages Function that sends each quote request to Meta's Conversions API as well, with the same event id, so a lead counts even when the browser blocks the pixel. Needs the secret `META_CAPI_TOKEN` in Cloudflare Pages; `META_TEST_CODE` sends to Meta's Test events while testing.
 - `public/privacy.html`: privacy notice; `public/_headers`: cache rules on Cloudflare Pages; `tools/trackcheck.cjs` tests the events with Meta stubbed out.
 
