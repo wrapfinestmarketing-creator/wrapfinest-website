@@ -38,11 +38,12 @@ function deepTarget() {
   const id = raw.split(/[?&=/]/)[0];
   return id ? document.getElementById(id) : null;
 }
-function jumpToDeepLink() {
-  const el = deepTarget(); if (!el) return;
+/** Puts a section at the top of the screen at once, without travelling through the story in between. */
+function jumpTo(el) {
   const go = () => { const y = Math.round(el.getBoundingClientRect().top + window.scrollY); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y); onScroll(); };
   go(); setTimeout(go, 700);                                     // once more after the first frames have laid out
 }
+function jumpToDeepLink() { const el = deepTarget(); if (el) jumpTo(el); }
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function ready() {
   setProgress(1);
@@ -63,6 +64,37 @@ document.addEventListener('click', e => {
   if (a.dataset.prefill) prefillService(a.dataset.prefill);
   if (a.dataset.add) shop?.add(a.dataset.add, 'YL');
   scrollToEl(el);
+});
+
+/* ---------------- section menu (phones and tablets) ---------------- */
+// The top-bar section links do not fit on a phone, so a Menu button opens the list instead. A choice jumps straight to its section
+// and puts it in the address bar, so the page can be shared open at that section (wrapfinest.com/#tint).
+const menu = $('#menu'), menuBtn = $('#menuBtn');
+function setMenu(open) {
+  if (menu.hidden === !open) return;
+  menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+  document.documentElement.classList.toggle('menu-open', open);
+  if (open) { lenis?.stop(); $$('a', menu).forEach(a => a.classList.toggle('is-current', a.getAttribute('href') === currentSectionHref())); $('a', menu).focus({ preventScroll: true }); }
+  else { lenis?.start(); menuBtn.focus({ preventScroll: true }); }
+}
+// the section the visitor is in now: the last one whose top has passed the middle of the screen
+function currentSectionHref() {
+  let cur = '';
+  for (const a of $$('.menu__list a', menu)) { const el = document.getElementById(a.getAttribute('href').slice(1)); if (el && el.getBoundingClientRect().top < innerHeight / 2) cur = a.getAttribute('href'); }
+  return cur;
+}
+menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+$('#menuClose').addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+menu.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  const href = a.getAttribute('href');
+  if (!href.startsWith('#')) { setMenu(false); return; }      // phone call: close and let it dial
+  const el = document.getElementById(href.slice(1)); if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  setMenu(false);
+  history.replaceState(null, '', location.pathname + location.search + href);
+  jumpTo(el);
 });
 
 /* ---------------- story + film ---------------- */

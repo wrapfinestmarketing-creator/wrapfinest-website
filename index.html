@@ -78,8 +78,35 @@
       <a href="#tesla">Accessories</a>
       <a href="#pricing">Pricing</a>
     </nav>
-    <a class="btn btn--sm btn--primary" href="#quote">Get a Quote</a>
+    <div class="nav__end">
+      <button class="nav__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>Menu
+      </button>
+      <a class="btn btn--sm btn--primary" href="#quote">Get a Quote</a>
+    </div>
   </header>
+
+  <!-- section menu (phones and tablets): jumps straight to a section, no scrolling through the story -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Jump to a section" hidden>
+    <div class="menu__head">
+      <span>Jump to</span>
+      <button class="menu__close" id="menuClose" type="button" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="menu__list" aria-label="Sections">
+      <a href="#ppf"><b>Paint protection film</b><span>F1 Apex Ultra PCU film</span></a>
+      <a href="#finish"><b>Color change</b><span>Try finishes on the 360° car</span></a>
+      <a href="#tint"><b>Nano ceramic tint</b><span>Pick a shade for each window</span></a>
+      <a href="#thermo"><b>Thermoshield X</b><span>Exterior glass armor</span></a>
+      <a href="#tesla"><b>Tesla accessories</b><span>Official JDC distributor in Pampanga</span></a>
+      <a href="#work"><b>Our work</b><span>Cars we have finished</span></a>
+      <a href="#pricing"><b>Pricing</b><span>Clear starting prices</span></a>
+      <a href="#visit"><b>Visit the shop</b><span>Bacolor, Pampanga</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="btn btn--primary" href="#quote">Get a Quote</a>
+      <a class="btn btn--ghost" href="tel:+639985640802">Call us</a>
+    </div>
+  </div>
 
   <!-- chapter rail -->
   <aside class="rail" id="rail" aria-hidden="true">
@@ -598,7 +625,7 @@
             <p class="mono hours">Open every day · 9:00 AM – 6:00 PM</p>
             <div class="cta-row">
               <a class="btn btn--primary" href="https://maps.app.goo.gl/krx5VT7D8T2r8pCt9" target="_blank" rel="noopener">Open in Maps</a>
-              <a class="btn btn--ghost" href="tel:+639985640802">Call 0998 564 0802</a>
+              <a class="btn btn--ghost" href="tel:+639985640802">Call us</a>
             </div>
             <div class="badge-f1 badge-f1--inline">
               <span class="badge-f1__logo"><img src="./brand/f1-autofilms.webp" alt="F1 Auto Films" width="88" height="42" /></span>
@@ -617,7 +644,7 @@
             <p>We reply during shop hours, 9AM to 6PM daily. Prefer chat? Message us and send a photo of your car.</p>
             <div class="quote__alt">
               <a class="btn btn--ghost" href="https://m.me/wrapfinestpampanga" target="_blank" rel="noopener">Message on Messenger</a>
-              <a class="btn btn--ghost" href="tel:+639985640802">Call 0998 564 0802</a>
+              <a class="btn btn--ghost" href="tel:+639985640802">Call us</a>
             </div>
           </div>
           <form class="form" id="quoteForm" novalidate>
