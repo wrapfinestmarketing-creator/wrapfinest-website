@@ -755,3 +755,12 @@ video.lb__media { cursor: default; background: #000; }
 .reply__again { justify-self: start; background: none; border: 0; padding: 10px 0; color: var(--steel); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .reply__again:hover { color: var(--ceramic); }
 @media (max-width: 620px) { .reply .cta-row .btn { flex: 1 1 100%; } }
+
+/* a way straight to the price list from the sections that ads open */
+.pricelink { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 18px; padding: 0 16px; border: 1px solid var(--orange); background: rgba(239, 69, 35, 0.12); color: var(--ceramic); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; transition: background 0.25s; }
+.pricelink:hover { background: var(--orange); color: var(--carbon); }
+.ba-flag + .pricelink { margin-left: 8px; }
+.prices a + a { margin-top: 0; border-top: 0; padding-top: 4px; }
+.prices a[href^='./compare'] { color: var(--ember); }
+.pricing .cta-row { margin-top: 22px; }
+@media (max-width: 760px) { .pricelink { margin-top: 12px; min-height: 42px; } .ba-flag + .pricelink { margin-left: 0; } }

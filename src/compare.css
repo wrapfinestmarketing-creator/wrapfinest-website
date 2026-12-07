@@ -140,6 +140,7 @@
 .cbundle .btn { justify-self: start; margin-top: 8px; }
 .cend { background: linear-gradient(180deg, var(--carbon), #101114); }
 .cend .cfine { margin-top: 30px; }
+.cend .cfine + .cfine { margin-top: 8px; }
 
 @media (max-width: 1080px) {
   .cfilms { grid-template-columns: 1fr; }
