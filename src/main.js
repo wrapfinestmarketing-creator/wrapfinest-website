@@ -446,19 +446,14 @@ $$('[data-lightbox]').forEach(g => {
 /* ---------------- accessories shop ---------------- */
 (() => {
   const box = $('#formCart'), list = $('#formCartList'), total = $('#formCartTotal'), copy = $('#formCartCopy');
-  let had = null;
-  const render = sum => {
-    if (had && sum.count > had.length) {                         // an accessory was added to the list
-      const l = sum.lines.find(x => !had.some(h => h.id === x.id && h.model === x.model));
-      if (l) track('AddToCart', { content_name: l.label, content_ids: [l.id], content_type: 'product', value: l.price || 0, currency: 'PHP' });
-    }
-    had = sum.lines;
+  const render = sum => {                                         // the cart's items also show inside the quote form
     box.hidden = !sum.count; list.innerHTML = '';
-    for (const l of sum.lines) { const li = document.createElement('li'); li.innerHTML = `<span>${l.label}</span><b>${l.priceText}</b><button type="button" aria-label="Remove ${l.name}">×</button>`; li.querySelector('button').onclick = () => shop.remove(l.id, l.model); list.append(li); }
+    for (const l of sum.lines) { const li = document.createElement('li'); li.innerHTML = `<span>${l.label}${l.qty > 1 ? ` × ${l.qty}` : ''}</span><b>${l.lineText}</b><button type="button" aria-label="Remove ${l.name}">×</button>`; li.querySelector('button').onclick = () => shop.remove(l.id, l.model); list.append(li); }
     total.textContent = sum.count ? `Estimated total ${sum.totalText}` : '';
     if (sum.count) prefillService('Tesla accessories');
   };
-  shop = initShop({ base: BASE, onChange: render, lightbox });
+  const lockScroll = on => { document.documentElement.classList.toggle('cart-open', on); if (on) lenis?.stop(); else lenis?.start(); };
+  shop = initShop({ base: BASE, onChange: render, lightbox, contact: CONTACT, lockScroll });
   copy.addEventListener('click', async () => {
     const text = `Hi WrapFinest, I'd like to ask about these Tesla accessories:\n${shop.summary().text}`;
     try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied. Paste it in Messenger'; } catch { copy.textContent = 'Could not copy. Please send the form instead'; return; }

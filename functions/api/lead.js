@@ -46,7 +46,11 @@ export async function onRequestPost({ request, env }) {
     action_source: 'website',
     event_source_url: clean(b.event_source_url, 500) || undefined,
     user_data,
-    custom_data: { content_name: clean(b.services), content_category: clean(b.vehicle), currency: 'PHP' },
+    custom_data: {
+      content_name: clean(b.services), content_category: clean(b.vehicle), currency: 'PHP',
+      ...(Number(b.value) > 0 ? { value: Math.round(Number(b.value)) } : {}),
+      ...(Array.isArray(b.ids) && b.ids.length ? { content_ids: b.ids.slice(0, 50).map(x => clean(String(x), 60)), content_type: 'product' } : {}),
+    },
   };
   const payload = { data: [event], ...(env.META_TEST_CODE ? { test_event_code: env.META_TEST_CODE } : {}) };
   const r = await fetch(`${GRAPH}/${PIXEL_ID}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`, {

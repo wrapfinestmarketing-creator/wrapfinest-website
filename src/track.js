@@ -23,6 +23,25 @@ export const newEventId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.
 /** A standard Meta event (ViewContent, Contact, CustomizeProduct, AddToCart, Lead, ...). */
 export function track(name, data = {}, eventID) { fbq('track', name, data, eventID ? { eventID } : undefined); }
 
+/* ---------- website analytics (switched on by filling in the ids) ---------- */
+// Google Analytics 4: which products are viewed, added to the cart and ordered, and from which ad (Reports > Monetization).
+// Microsoft Clarity: heatmaps of where people tap and how far they scroll, and anonymous session replays.
+// Both are free. Leave an id empty to keep that tool off.
+export const GA4_ID = '';                                              // e.g. 'G-XXXXXXXXXX' (Google Analytics > Admin > Data streams)
+export const CLARITY_ID = '';                                          // e.g. 'abcdefghij' (clarity.microsoft.com > Settings > Setup)
+if (!off && GA4_ID) {
+  const sc = document.createElement('script'); sc.async = true; sc.src = `https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`; document.head.append(sc);
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date()); window.gtag('config', GA4_ID);
+}
+if (!off && CLARITY_ID) {
+  /* eslint-disable */
+  (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, 'clarity', 'script', CLARITY_ID);
+  /* eslint-enable */
+}
+/** A Google Analytics event (view_item, add_to_cart, begin_checkout, generate_lead, ...). Does nothing while GA4 is off. */
+export function ga(name, params = {}) { if (!off && window.gtag) window.gtag('event', name, params); }
+
 /* ---------- where the visitor came from ---------- */
 // The first ad or link that brought someone in the last 30 days is kept, and the latest one too.
 function readSource() { try { const s = JSON.parse(localStorage.getItem(SRC_KEY) || 'null'); return s && Date.now() - s.first.t < SRC_DAYS * 864e5 ? s : null; } catch { return null; } }
@@ -70,12 +89,12 @@ const cookie = k => document.cookie.split('; ').find(c => c.startsWith(k + '='))
  * contact details (hashed there) so Meta can match it to the person who saw the ad. Both carry one event id,
  * so Meta counts it once.
  */
-export function lead({ name, phone, email, services, vehicle }) {
+export function lead({ name, phone, email, services, vehicle, value, ids }) {
   if (off) return;
   const eventID = newEventId();
-  track('Lead', { content_name: services, content_category: vehicle, currency: 'PHP' }, eventID);
+  track('Lead', { content_name: services, content_category: vehicle, currency: 'PHP', ...(value ? { value } : {}), ...(ids?.length ? { content_ids: ids, content_type: 'product' } : {}) }, eventID);
   if (/github\.io$/.test(location.hostname)) return;                // the server half runs on Cloudflare Pages only
   const body = { event_id: eventID, event_source_url: location.href.split('#')[0], fbp: cookie('_fbp'), fbc: cookie('_fbc') || ((readSource() || source).last.fbclid ? `fb.1.${Date.now()}.${(readSource() || source).last.fbclid}` : undefined),
-    name, phone, email, services, vehicle };
+    name, phone, email, services, vehicle, value, ids };
   try { fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch { /* best effort */ }
 }

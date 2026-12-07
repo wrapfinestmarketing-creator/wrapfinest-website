@@ -484,6 +484,63 @@ address { font-style: normal; font-size: 1.1rem; line-height: 1.6; margin-top: 2
 .cartbar__clear { background: none; border: 0; color: var(--steel); cursor: pointer; min-height: 44px; padding: 0 6px; }
 .cartbar__clear:hover { color: var(--ceramic); }
 
+/* ---------- top-bar cart button ---------- */
+.nav__cart { position: relative; display: grid; place-items: center; width: 44px; height: 40px; padding: 0; cursor: pointer; border: 1px solid rgba(242, 242, 240, 0.22); background: rgba(10, 11, 13, 0.45); color: var(--ceramic); }
+.nav__cart[hidden] { display: none; }
+.nav__cartn { position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--orange); color: var(--carbon); font-family: var(--mono); font-size: 0.62rem; font-weight: 700; line-height: 19px; text-align: center; }
+.nav__cart.is-bump { animation: cartBump 0.45s var(--ease); }
+@keyframes cartBump { 30% { transform: scale(1.18); } 100% { transform: none; } }
+
+/* ---------- cart drawer ---------- */
+.cart { position: fixed; inset: 0; z-index: 95; }
+.cart[hidden] { display: none; }
+html.cart-open, html.cart-open body { overflow: hidden; }
+.cart__scrim { position: absolute; inset: 0; background: rgba(4, 5, 6, 0.62); opacity: 0; transition: opacity 0.25s; }
+.cart__panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); display: flex; flex-direction: column;
+  background: var(--graphite); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform 0.28s var(--ease);
+}
+.cart.is-open .cart__scrim { opacity: 1; }
+.cart.is-open .cart__panel { transform: none; }
+.cart__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 20px 12px; border-bottom: 1px solid var(--line); }
+.cart__head h2 { font-family: var(--display); font-weight: 500; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.cart__x { width: 44px; height: 44px; border: 1px solid var(--line); background: none; color: var(--ceramic); cursor: pointer; }
+.cart__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px max(24px, env(safe-area-inset-bottom)); }
+.cart__lines { display: grid; }
+.cline { display: grid; grid-template-columns: 64px 1fr auto; grid-template-areas: 'img info total' 'img qty rm'; gap: 6px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.cline img { grid-area: img; width: 64px; height: 64px; object-fit: cover; background: #0e0f12; align-self: start; }
+.cline__info { grid-area: info; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cline__info b { font-weight: 600; font-size: 0.92rem; line-height: 1.3; }
+.cline__info .mono { font-size: 0.62rem; color: var(--steel); letter-spacing: 0.04em; }
+.cline__total { grid-area: total; font-family: var(--mono); font-weight: 500; font-size: 0.82rem; white-space: nowrap; align-self: start; }
+.cline__qty { grid-area: qty; display: inline-flex; align-items: center; justify-self: start; border: 1px solid var(--line); }
+.cline__qty button { width: 36px; height: 34px; border: 0; background: none; color: var(--ceramic); font-size: 1.05rem; cursor: pointer; }
+.cline__qty button:disabled { opacity: 0.3; cursor: default; }
+.cline__qty output { min-width: 26px; text-align: center; font-family: var(--mono); font-size: 0.82rem; }
+.cline__rm { grid-area: rm; justify-self: end; background: none; border: 0; padding: 8px 0; color: var(--steel); cursor: pointer; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.cline__rm:hover { color: var(--orange); }
+.cart__empty { padding: 28px 0; color: var(--steel); }
+.cart__empty[hidden], .cart__sum[hidden], #cartCheckout[hidden], .cart__form[hidden], .cart__done[hidden], #cartView[hidden], .cart__note[hidden] { display: none; }
+.cart__sum { display: grid; gap: 6px; padding: 16px 0 18px; }
+.cart__sum p { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; color: rgba(242, 242, 240, 0.78); }
+.cart__sum b { font-family: var(--mono); font-weight: 500; color: var(--ceramic); }
+.cart__sum .cart__grand { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1rem; color: var(--ceramic); }
+.cart__sum .cart__grand b { font-size: 1.05rem; color: var(--orange); }
+.cart__sum .cart__note { display: block; font-size: 0.78rem; color: var(--steel); }
+.cart__form { display: grid; gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 10px; }
+.cart__form h3, .cart__done h3 { font-family: var(--display); font-weight: 500; font-size: 0.95rem; text-transform: uppercase; }
+.cart__form label { display: grid; gap: 6px; font-size: 0.82rem; color: rgba(242, 242, 240, 0.78); }
+.cart__form small { color: var(--steel); }
+.cart__form input, .cart__form textarea { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid rgba(242, 242, 240, 0.18); background: rgba(10, 11, 13, 0.6); color: var(--ceramic); font: inherit; font-size: 1rem; color-scheme: dark; }
+.cart__form textarea { min-height: 70px; resize: vertical; }
+.cart__form input:focus, .cart__form textarea:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.cart__form [aria-invalid='true'] { border-color: var(--orange); }
+.cart__done { display: grid; gap: 12px; padding: 28px 0; }
+.cart__done .mono { color: var(--orange); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.cart__done p { color: rgba(242, 242, 240, 0.8); }
+.cart__done b { color: var(--ceramic); font-family: var(--mono); }
+@media (prefers-reduced-motion: reduce) { .cart__panel, .cart__scrim { transition: none; } .nav__cart.is-bump { animation: none; } }
+
 .form__cart { padding: 14px 16px; border: 1px solid rgba(239, 69, 35, 0.5); background: rgba(239, 69, 35, 0.06); }
 .form__cart[hidden] { display: none; }
 .form__cart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--orange); }
