@@ -9,6 +9,7 @@ import { initShop } from './shop.js';
 import { createLightbox } from './lightbox.js';
 import manifest from './film-manifest.json';
 import { track, sectionView, lead, sourceText } from './track.js';
+import { peso, PPF_FILMS, PPF_NOTE, GLASS_PRICES, TESLA_BUNDLES, replyGroups, replyText } from './offers.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -406,8 +407,33 @@ $$('#thermoToggle button').forEach(b => b.addEventListener('click', () => { ctx.
 
 /* ---------------- quote form ---------------- */
 function prefillService(name) { const c = $$('#quoteForm input[name="services"]').find(i => i.value === name); if (c) c.checked = true; }
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// The reply a customer sees in place of the form once the request is sent: the options that fit what they ticked,
+// with prices, a link to the full comparison and their request ready to continue on Messenger.
+function replyHtml({ name, vehicle, services, selection }) {
+  const g = replyGroups(services, vehicle), first = name.trim().split(/\s+/)[0] || '';
+  const chat = `Hi WrapFinest! I just sent a quote request on your website.\nName: ${name}\nCar: ${vehicle}\nServices: ${services}${selection ? `\nI liked: ${selection}` : ''}`;
+  const ppf = !g.ppf ? '' : `<section class="reply__g"><h4>Paint protection film · full car</h4>
+    <ul>${PPF_FILMS.filter(f => f.ours).map(f => `<li><b>${escHtml(f.name)}</b><span>${escHtml(f.tag)}</span><em>${peso(f.price.sedan)} sedan · ${peso(f.price.suv)} SUV · ${peso(f.price.lsuv)} large SUV</em></li>`).join('')}</ul>
+    <p>White car: we recommend Apex 85 or Apex Ultra PCU. Black or dark car: Apex Pro or Apex Ultra PCU. ${escHtml(PPF_NOTE)}</p>
+    <a class="textlink" href="./compare#ppf">Compare the four films side by side →</a></section>`;
+  const glass = !g.glass ? '' : `<section class="reply__g"><h4>Glass · Thermoshield X or Nitro tint</h4>
+    <ul><li><b>F1 Thermoshield X</b><span>Outside the glass. Our best heat rejection, because heat is deflected before it enters the glass. Protects the glass from stone chips and break-ins.</span><em>Wrap-around ${peso(GLASS_PRICES.tx.small)} to ${peso(GLASS_PRICES.tx.lvan)} by vehicle size${g.tesla ? ` · Tesla ${peso(GLASS_PRICES.tx.tesla)}` : ''}</em></li>
+    <li><b>F1 Nitro nano ceramic tint</b><span>Inside the glass. Strong heat rejection at a lower price, no glass protection.</span><em>Wrap-around ${peso(GLASS_PRICES.nitro.small)} to ${peso(GLASS_PRICES.nitro.lvan)} · panoramic roof only from ${peso(GLASS_PRICES.roof.small)}</em></li></ul>
+    <a class="textlink" href="./compare#glass">See the price for your vehicle and compare →</a></section>`;
+  const bundle = !g.bundle ? '' : `<section class="reply__g"><h4>Tesla · PPF plus full Thermoshield X</h4>
+    <ul>${TESLA_BUNDLES.map(b => `<li><b>${escHtml(b.name)}</b><em>${peso(b.price)}</em></li>`).join('')}</ul></section>`;
+  return `<p class="reply__ok mono">✓ Request sent</p>
+    <h3>Thank you${first ? ', ' + escHtml(first) : ''}.${ppf || glass ? ' Here are your options while you wait.' : ''}</h3>
+    <p>We reply during shop hours, 9AM to 6PM. Final price is confirmed once we see the car.</p>
+    ${ppf}${glass}${bundle}
+    <div class="cta-row"><a class="btn btn--primary" href="${CONTACT.messenger}?text=${encodeURIComponent(chat)}" target="_blank" rel="noopener">Continue on Messenger</a>${ppf || glass ? '<a class="btn btn--ghost" href="./compare">Compare all films</a>' : ''}</div>
+    <button type="button" class="reply__again mono" id="replyAgain">Send another request</button>`;
+}
 (() => {
-  const form = $('#quoteForm'), status = $('#formStatus');
+  const form = $('#quoteForm'), status = $('#formStatus'), reply = $('#quoteReply');
+  if (params.get('svc')) prefillService(params.get('svc'));         // links from the comparison page tick the service
+  reply.addEventListener('click', e => { if (e.target.id === 'replyAgain') { reply.hidden = true; form.hidden = false; form.elements.name.focus(); } });
   form.addEventListener('submit', async e => {
     e.preventDefault(); status.className = 'form__status'; status.textContent = '';
     let ok = true;
@@ -416,7 +442,9 @@ function prefillService(name) { const c = $$('#quoteForm input[name="services"]'
     if (!ok) { status.classList.add('is-err'); status.textContent = 'Please fill in your name, mobile number and car.'; $('[aria-invalid="true"]', form)?.focus(); return; }
     if (form.elements._honey.value) return;
     const fd = new FormData(form), services = fd.getAll('services').join(', ') || 'Not specified';
-    const payload = { _subject: `Quote request: ${fd.get('vehicle')} (${fd.get('name')})`, _template: 'table', _captcha: 'false', Name: fd.get('name'), Mobile: fd.get('phone'), Email: fd.get('email') || '-', ...(fd.get('email') ? { _replyto: fd.get('email') } : {}), Vehicle: fd.get('vehicle'), Services: services, Selection: fd.get('selection') || '-', Accessories: shop?.summary().text || '-', Message: fd.get('message') || '-', 'Came from': sourceText() };
+    const payload = { _subject: `Quote request: ${fd.get('vehicle')} (${fd.get('name')})`, _template: 'table', _captcha: 'false', Name: fd.get('name'), Mobile: fd.get('phone'),
+      // with an email address, FormSubmit also emails the customer their options (it needs the field to be called "email")
+      ...(fd.get('email') ? { email: fd.get('email'), _replyto: fd.get('email'), _autoresponse: replyText({ name: fd.get('name'), services, vehicle: fd.get('vehicle') }) } : { Email: '-' }), Vehicle: fd.get('vehicle'), Services: services, Selection: fd.get('selection') || '-', Accessories: shop?.summary().text || '-', Message: fd.get('message') || '-', 'Came from': sourceText() };
     const btn = $('button[type="submit"]', form); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const r = await fetch(CONTACT.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
@@ -424,7 +452,10 @@ function prefillService(name) { const c = $$('#quoteForm input[name="services"]'
       const j = await r.json().catch(() => ({}));                     // FormSubmit answers 200 with success "false" before the address is activated
       if (String(j.success) === 'false') throw new Error(j.message || 'not sent');
       lead({ name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), services, vehicle: fd.get('vehicle') });
-      status.classList.add('is-ok'); status.textContent = 'Request sent. We will reply during shop hours, 9AM to 6PM.'; form.reset(); updateSelectionField(); shop?.clear();
+      reply.innerHTML = replyHtml({ name: fd.get('name'), vehicle: fd.get('vehicle'), services, selection: fd.get('selection') });
+      form.hidden = true; reply.hidden = false; reply.focus({ preventScroll: true });
+      const top = reply.getBoundingClientRect().top; if (top < 70 || top > innerHeight * 0.6) { const y = Math.round(top + scrollY - 90); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); }
+      form.reset(); updateSelectionField(); shop?.clear();
     } catch {
       status.classList.add('is-err');
       status.innerHTML = `We could not send that just now. Please message us on <a href="${CONTACT.messenger}" target="_blank" rel="noopener"><u>Messenger</u></a> or call <a href="${CONTACT.phoneHref}"><u>${CONTACT.phone}</u></a>.`;

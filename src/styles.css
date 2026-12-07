@@ -732,3 +732,26 @@ video.lb__media { cursor: default; background: #000; }
 }
 .form__privacy { margin-top: 10px; font-size: 0.74rem; color: var(--steel); }
 .form__privacy a, .footer__fine a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- reply after a quote request: the options that fit what was ticked ---------- */
+.textlink { color: var(--ember); border-bottom: 1px solid rgba(255, 106, 61, 0.45); }
+.textlink:hover { color: var(--ceramic); border-color: var(--ceramic); }
+.reply { display: grid; gap: 16px; padding: clamp(18px, 3vw, 34px); background: var(--graphite); border: 1px solid var(--line); border-top: 3px solid #6fe39b; }
+.reply[hidden], .form[hidden] { display: none; }
+.reply:focus { outline: none; }
+.quote__grid .reply p { margin: 0; max-width: none; }
+.quote__grid .reply .reply__ok { color: #6fe39b; }
+.reply h3 { font-family: var(--display); font-weight: 500; text-transform: uppercase; font-size: clamp(1.05rem, 1.8vw, 1.35rem); line-height: 1.2; text-wrap: balance; }
+.reply__g { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.reply__g h4 { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); margin: 0; }
+.reply__g ul { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.reply__g li { display: grid; gap: 2px; padding: 11px 14px; background: var(--carbon); }
+.reply__g li b { font-family: var(--display); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; }
+.reply__g li span { color: var(--steel); font-size: 0.88rem; line-height: 1.4; }
+.reply__g li em { font-style: normal; font-family: var(--mono); font-size: 0.82rem; letter-spacing: -0.01em; color: var(--ceramic); }
+.quote__grid .reply .reply__g p { color: rgba(242, 242, 240, 0.75); font-size: 0.9rem; line-height: 1.5; }
+.reply__g .textlink { justify-self: start; font-size: 0.92rem; }
+.reply .cta-row { margin-top: 6px; }
+.reply__again { justify-self: start; background: none; border: 0; padding: 10px 0; color: var(--steel); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.reply__again:hover { color: var(--ceramic); }
+@media (max-width: 620px) { .reply .cta-row .btn { flex: 1 1 100%; } }

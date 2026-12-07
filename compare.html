@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Compare films and prices — WrapFinest Pampanga</title>
+  <meta name="description" content="Compare F1 Apex PPF films, Thermoshield X and Nitro nano ceramic tint side by side: prices by vehicle size, strengths and weaknesses, and which film fits your car." />
+  <meta name="theme-color" content="#0A0B0D" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Which film is right for your car? — WrapFinest" />
+  <meta property="og:description" content="PPF, Thermoshield X and ceramic tint compared side by side, with prices by vehicle size." />
+  <meta property="og:image" content="./media/work/corvette.webp" />
+  <link rel="icon" href="./brand/mark.svg" type="image/svg+xml" />
+</head>
+<body class="cmp">
+  <header class="cnav">
+    <a class="nav__logo" href="./" aria-label="WrapFinest home">
+      <img src="./brand/mark.svg" alt="" width="46" height="20" />
+      <img class="nav__word" src="./brand/wordmark.svg" alt="WrapFinest" width="130" height="18" />
+    </a>
+    <nav class="cnav__links" aria-label="On this page">
+      <a href="#ppf">PPF</a>
+      <a href="#glass">Glass</a>
+      <a href="#tesla">Tesla</a>
+    </nav>
+    <a class="btn btn--sm btn--primary" href="./#quote" id="navQuote">Get a Quote</a>
+  </header>
+
+  <main>
+    <section class="chero wrap">
+      <p class="chapter mono">Film guide</p>
+      <h1 class="ctitle">Which film is right <em>for your car?</em></h1>
+      <p class="lede">Real prices by vehicle size, and how each film performs. Tap a film to see its strengths and weaknesses.</p>
+      <nav class="cjump" aria-label="Jump to">
+        <a href="#ppf"><b>Paint protection film</b><span>Apex 75, 85, Pro and Ultra PCU</span></a>
+        <a href="#glass"><b>Glass</b><span>Thermoshield X or Nitro tint</span></a>
+        <a href="#tesla"><b>Tesla packages</b><span>PPF plus full Thermoshield X</span></a>
+      </nav>
+    </section>
+
+    <!-- ============ PPF ============ -->
+    <section class="csec" id="ppf">
+      <div class="wrap">
+        <p class="chapter mono">01 · Paint protection film</p>
+        <h2 class="title">Four F1 Apex films, and what a cheap film costs you later</h2>
+        <p class="cnote cnote--key" id="ppfNote"></p>
+
+        <div class="cpick">
+          <div class="cseg" role="group" aria-label="Your vehicle"><span class="mono">Your vehicle</span><div id="ppfSizes"></div></div>
+          <div class="cseg" role="group" aria-label="Your paint color"><span class="mono">Your paint</span><div id="ppfPaints"></div></div>
+        </div>
+
+        <div class="cfilms" id="ppfFilms" role="listbox" aria-label="Films"></div>
+        <article class="cdetail" id="ppfDetail" aria-live="polite"></article>
+
+        <h3 class="csub">How they compare</h3>
+        <p class="cfine">The selected film is in orange. Scores are WrapFinest's installer guide from 1 to 5, based on the films we install every day. They are not laboratory figures.</p>
+        <div class="cbench" id="ppfBench"></div>
+
+        <h3 class="csub">Side by side</h3>
+        <div class="ctable" id="ppfTable" tabindex="0" role="region" aria-label="PPF films side by side"></div>
+
+        <h3 class="csub">Full price list</h3>
+        <div class="ctable ctable--narrow" id="ppfPriceTable" tabindex="0" role="region" aria-label="PPF prices by vehicle"></div>
+        <p class="cfine">Full-car prices. Final price is confirmed once we see the car.</p>
+      </div>
+    </section>
+
+    <!-- ============ GLASS ============ -->
+    <section class="csec" id="glass">
+      <div class="wrap">
+        <p class="chapter mono">02 · Glass</p>
+        <h2 class="title">Thermoshield X or tint: where the film sits changes everything</h2>
+
+        <div class="cdiagram">
+          <figure>
+            <svg viewBox="0 0 320 196" role="img" aria-label="Tint sits inside the glass: heat enters the glass first, and a stone hits bare glass">
+              <rect x="150" y="18" width="20" height="154" rx="3" class="d-glass" />
+              <rect x="172" y="18" width="5" height="154" rx="2" class="d-film d-film--dim" />
+              <path d="M20 60H140M20 95H140M20 130H140" class="d-heat" /><path d="M134 54l8 6-8 6M134 89l8 6-8 6M134 124l8 6-8 6" class="d-heat" />
+              <path d="M150 60h18M150 95h18M150 130h18" class="d-heat d-heat--in" />
+              <circle cx="96" cy="160" r="7" class="d-stone" /><path d="M104 156l40-16" class="d-stone-path" />
+              <path d="M150 134l8 6-5 5 9 7" class="d-crack" />
+              <text x="20" y="34" class="d-lab">OUTSIDE</text><text x="300" y="34" class="d-lab" text-anchor="end">CABIN</text>
+              <text x="186" y="100" class="d-tag">film inside</text>
+            </svg>
+            <figcaption><b>Tint (inside the glass)</b>Heat enters the glass before the film stops it, so the glass warms up. The glass itself is unprotected.</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 320 196" role="img" aria-label="Thermoshield X sits outside the glass: heat is stopped before the glass, and a stone bounces off the film">
+              <rect x="150" y="18" width="20" height="154" rx="3" class="d-glass" />
+              <rect x="138" y="18" width="10" height="154" rx="3" class="d-film" />
+              <path d="M20 60H128M20 95H128M20 130H128" class="d-heat" /><path d="M122 54l8 6-8 6M122 89l8 6-8 6M122 124l8 6-8 6" class="d-heat" />
+              <path d="M126 68L82 80M126 103L82 115M126 138L82 150" class="d-bounce" /><path d="M90 73l-8 7 10 3M90 108l-8 7 10 3M90 143l-8 7 10 3" class="d-bounce" />
+              <circle cx="50" cy="172" r="6" class="d-stone" /><path d="M58 170l72-8" class="d-stone-path" /><path d="M130 166l-40 16" class="d-stone-path" stroke-dasharray="3 5" />
+              <text x="20" y="34" class="d-lab">OUTSIDE</text><text x="300" y="34" class="d-lab" text-anchor="end">CABIN</text>
+              <text x="186" y="100" class="d-tag d-tag--on">5 mil film outside</text>
+            </svg>
+            <figcaption><b>Thermoshield X (outside the glass)</b>Heat is deflected before it reaches the glass, so the cabin stays cooler. The film takes the hit from stones.</figcaption>
+          </figure>
+        </div>
+
+        <div class="cpick">
+          <div class="cseg" role="group" aria-label="Your vehicle"><span class="mono">Your vehicle</span><div id="glassSizes"></div></div>
+        </div>
+        <div class="cprices" id="glassPrices" aria-live="polite"></div>
+
+        <div class="cfilms cfilms--3" id="glassFilms" role="listbox" aria-label="Glass films"></div>
+        <article class="cdetail" id="glassDetail" aria-live="polite"></article>
+
+        <h3 class="csub">How they compare</h3>
+        <p class="cfine">The selected film is in orange. Scores are WrapFinest's installer guide from 0 to 5, not laboratory figures. Measured figures are in the table below.</p>
+        <div class="cbench" id="glassBench"></div>
+
+        <h3 class="csub">Side by side</h3>
+        <div class="ctable" id="glassTable" tabindex="0" role="region" aria-label="Glass films side by side"></div>
+
+        <h3 class="csub">Full price list</h3>
+        <div class="ctable ctable--narrow" id="glassPriceTable" tabindex="0" role="region" aria-label="Glass film prices by vehicle"></div>
+        <p class="cfine">Wrap-around covers all windows. Final price is confirmed once we see the car.</p>
+      </div>
+    </section>
+
+    <!-- ============ TESLA ============ -->
+    <section class="csec" id="tesla">
+      <div class="wrap">
+        <p class="chapter mono">03 · Tesla packages</p>
+        <h2 class="title">Full PPF plus full Thermoshield X</h2>
+        <p class="narrow">One visit, paint and glass both protected. Thermoshield X goes on cold, with no heat gun on the glass roof.</p>
+        <div class="cbundles" id="teslaBundles"></div>
+      </div>
+    </section>
+
+    <section class="csec cend">
+      <div class="wrap">
+        <h2 class="title">Not sure yet? Ask us.</h2>
+        <p class="narrow">Tell us your car and color and we will recommend one film, not four. Final price is confirmed once we see the car.</p>
+        <div class="cta-row">
+          <a class="btn btn--primary" id="endMsg" href="https://m.me/wrapfinestpampanga" target="_blank" rel="noopener">Message us on Messenger</a>
+          <a class="btn btn--ghost" href="./#quote">Get a quote</a>
+          <a class="btn btn--ghost" href="tel:+639985640802">Call 0998 564 0802</a>
+        </div>
+        <p class="cfine">WrapFinest Pampanga · Official Distributor of F1 Auto Films in Central Luzon · <a href="./privacy.html"><u>Privacy notice</u></a></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/compare.js"></script>
+</body>
+</html>

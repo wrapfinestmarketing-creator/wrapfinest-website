@@ -27,6 +27,6 @@ const url = process.argv[2] || 'http://127.0.0.1:5173/';
   console.log('pixel calls:\n  ' + q.join('\n  '));
   console.log('form email "Came from":', formBody && formBody['Came from']);
   console.log('server lead sent (on github.io it is skipped):', leadBody ? JSON.stringify({ ...leadBody, event_id: leadBody.event_id && 'present' }) : 'none');
-  console.log('status:', await page.textContent('#formStatus'));
+  console.log('status:', await page.textContent('#formStatus'), '| reply:', (await page.innerText('#quoteReply').catch(() => '')).split('\n').slice(0, 2).join(' / '));
   console.log('errors', errs.length ? errs : 'none'); await b.close();
 })();
