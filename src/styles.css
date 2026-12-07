@@ -539,6 +539,7 @@ html.cart-open, html.cart-open body { overflow: hidden; }
 .cart__done .mono { color: var(--orange); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .cart__done p { color: rgba(242, 242, 240, 0.8); }
 .cart__done b { color: var(--ceramic); font-family: var(--mono); }
+.cart__done .cart__note { font-size: 0.8rem; color: var(--steel); margin-top: -4px; }
 @media (prefers-reduced-motion: reduce) { .cart__panel, .cart__scrim { transition: none; } .nav__cart.is-bump { animation: none; } }
 
 .form__cart { padding: 14px 16px; border: 1px solid rgba(239, 69, 35, 0.5); background: rgba(239, 69, 35, 0.06); }

@@ -238,6 +238,10 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
       lead({ name, phone, email, services: 'Tesla accessories order', vehicle: models, value: s.total, ids: s.lines.map(l => l.id) });
       ga('generate_lead', { currency: 'PHP', value: s.total, lead_source: 'accessory cart', transaction_id: ref, items: gaItems() });
       $('#cartDoneRef').textContent = ref; $('#cartDoneTotal').textContent = s.totalText;
+      // the same order as a Messenger message, so the customer can also send it to our Page in one tap
+      const msg = `Hi WrapFinest! I just sent order ${ref} from your website:\n${s.text}\nName: ${name}\nMobile: ${phone}${f.date.value ? `\nPreferred date: ${f.date.value}` : ''}`;
+      const link = $('#cartDoneMsg'); link.href = `${contact.messenger}?text=${encodeURIComponent(msg)}`; $('#cartDoneCopied').hidden = true;
+      link.onclick = () => { try { navigator.clipboard?.writeText(msg).then(() => { $('#cartDoneCopied').hidden = false; }).catch(() => {}); } catch { /* clipboard unavailable */ } };
       view.hidden = true; done.hidden = false; form.reset(); form.hidden = true;
       clear(); $('.cart__x', drawer).focus({ preventScroll: true });
     } catch {
