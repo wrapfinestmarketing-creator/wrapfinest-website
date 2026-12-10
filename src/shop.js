@@ -2,6 +2,7 @@
 // (email through FormSubmit), and the shop confirms stock, the final price and the installation date with the customer.
 import { MODELS, CATEGORIES, ACCESSORIES, priceFor, imgFor, noteFor, galleryFor, peso } from './accessories.js';
 import { track, ga, lead, sourceText } from './track.js';
+import { sendForm, lateFailure } from './send.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -231,10 +232,8 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
     };
     const btn = $('button[type="submit"]', form); btn.disabled = true; const label = btn.innerHTML; btn.textContent = 'Sending…';
     try {
-      const r = await fetch(contact.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json().catch(() => ({}));                   // FormSubmit answers 200 with success "false" before the address is activated
-      if (String(j.success) === 'false') throw new Error(j.message || 'not sent');
+      const sent = sendForm(contact.formEndpoint, payload);
+      if (await sent.first === 'slow') sent.done.catch(() => lateFailure(done, contact));   // FormSubmit is slow: confirm now, tell them if it later fails
       lead({ name, phone, email, services: 'Tesla accessories order', vehicle: models, value: s.total, ids: s.lines.map(l => l.id), kind: 'order',
         items: s.lines.map(l => ({ name: l.label, price: l.price ?? 0, qty: l.qty })), message: [`Order ${ref}`, f.date.value && `Preferred install date: ${f.date.value}`, f.notes.value.trim()].filter(Boolean).join('\n') });
       ga('generate_lead', { currency: 'PHP', value: s.total, lead_source: 'accessory cart', transaction_id: ref, items: gaItems() });

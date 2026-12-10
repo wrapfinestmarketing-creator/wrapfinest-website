@@ -9,6 +9,7 @@ import { initShop } from './shop.js';
 import { createLightbox } from './lightbox.js';
 import manifest from './film-manifest.json';
 import { track, sectionView, lead, sourceText } from './track.js';
+import { sendForm, lateFailure } from './send.js';
 import { peso, PPF_FILMS, PPF_NOTE, GLASS_PRICES, TESLA_BUNDLES, replyGroups, replyText } from './offers.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -447,10 +448,8 @@ function replyHtml({ name, vehicle, services, selection }) {
       ...(fd.get('email') ? { email: fd.get('email'), _replyto: fd.get('email'), _autoresponse: replyText({ name: fd.get('name'), services, vehicle: fd.get('vehicle') }) } : { Email: '-' }), Vehicle: fd.get('vehicle'), Services: services, Selection: fd.get('selection') || '-', Accessories: shop?.summary().text || '-', Message: fd.get('message') || '-', 'Came from': sourceText() };
     const btn = $('button[type="submit"]', form); btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      const r = await fetch(CONTACT.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json().catch(() => ({}));                     // FormSubmit answers 200 with success "false" before the address is activated
-      if (String(j.success) === 'false') throw new Error(j.message || 'not sent');
+      const sent = sendForm(CONTACT.formEndpoint, payload);
+      if (await sent.first === 'slow') sent.done.catch(() => lateFailure(reply, CONTACT));   // FormSubmit is slow: confirm now, tell them if it later fails
       lead({ name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), services, vehicle: fd.get('vehicle'), kind: 'quote', message: [fd.get('message'), fd.get('selection') && `Liked: ${fd.get('selection')}`].filter(Boolean).join('\n') });
       reply.innerHTML = replyHtml({ name: fd.get('name'), vehicle: fd.get('vehicle'), services, selection: fd.get('selection') });
       form.hidden = true; reply.hidden = false; reply.focus({ preventScroll: true });
@@ -511,10 +510,15 @@ async function boot() {
   film = createFilm({ canvas: $('#film'), base: BASE, manifest, reducedMotion, painter, tinter });
   window.__wf = { film, story, onScroll, ctx, setAngle: studioSpin.setAngle, glass: glassCfg, painter, tinter };
   // show the page once the hero is scrubbable; everything else streams in behind
-  const heroN = manifest.seqs.hero?.n || 0, need = Math.min(heroN, 12);
-  let done = 0; const bump = () => setProgress(0.04 + 0.9 * Math.min(1, ++done / Math.max(1, need)));
+  // opened on a section (#tint from an ad): that section's picture has to be ready, not the hero's, or the car area stays blank
+  const deep = deepTarget(), dstep = deep && story.steps.find(st => st.el === deep || deep.contains(st.el) || st.el.contains(deep));
+  const dneeds = (dstep && NEEDS[dstep.key] || []).filter(n => n !== 'hero');
+  const heroN = manifest.seqs.hero?.n || 0, need = dneeds.length ? 0 : Math.min(heroN, 12);
+  let done = 0; const total = Math.max(1, need + dneeds.length), bump = () => setProgress(0.04 + 0.9 * Math.min(1, ++done / total));
   const waits = []; for (let i = 1; i <= need; i++) waits.push(film.whenSeq('hero', i).then(bump));
-  const timeout = new Promise(r => setTimeout(r, 9000));
+  for (const n of dneeds) waits.push((manifest.seqs[n] ? film.whenSeq(n, 5) : film.loadStill(n)).then(bump));   // the coarse frames load first, so 5 are enough to scrub
+  if (dneeds.length) film.preload(['hero']);
+  const timeout = new Promise(r => setTimeout(r, dneeds.length ? 6000 : 9000));
   await Promise.race([Promise.all(waits), timeout]);
   onScroll(); film.snap(); film.start(); film.preload(['ppf']);
   story.measure(); ready();

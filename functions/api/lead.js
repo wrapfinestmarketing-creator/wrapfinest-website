@@ -36,8 +36,10 @@ async function forwardToApp(b, env) {
       ...(items?.length ? { items } : {}), page: clean(b.event_source_url, 500),
       utm: { source: clean(u.source, 100), medium: clean(u.medium, 100), campaign: clean(u.campaign, 200), content: clean(u.content, 200), term: clean(u.term, 200), fbclid: clean(u.fbclid, 300) },
     };
-    await fetch(env.WF_APP_URL, { method: 'POST', headers: { Authorization: `Bearer ${env.WF_APP_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  } catch { /* the quote email is the backup */ }
+    const r = await fetch(env.WF_APP_URL, { method: 'POST', headers: { Authorization: `Bearer ${env.WF_APP_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    // shows in Cloudflare Pages > Functions > Real-time logs (no personal data, only the status)
+    console.log(`app forward ${r.status}${r.ok ? '' : ' ' + (await r.text().catch(() => '')).slice(0, 200)} id=${body.id}`);
+  } catch (e) { console.log(`app forward failed: ${String(e).slice(0, 200)}`); /* the quote email is the backup */ }
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
