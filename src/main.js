@@ -451,7 +451,7 @@ function replyHtml({ name, vehicle, services, selection }) {
       if (!r.ok) throw new Error(String(r.status));
       const j = await r.json().catch(() => ({}));                     // FormSubmit answers 200 with success "false" before the address is activated
       if (String(j.success) === 'false') throw new Error(j.message || 'not sent');
-      lead({ name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), services, vehicle: fd.get('vehicle') });
+      lead({ name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), services, vehicle: fd.get('vehicle'), kind: 'quote', message: [fd.get('message'), fd.get('selection') && `Liked: ${fd.get('selection')}`].filter(Boolean).join('\n') });
       reply.innerHTML = replyHtml({ name: fd.get('name'), vehicle: fd.get('vehicle'), services, selection: fd.get('selection') });
       form.hidden = true; reply.hidden = false; reply.focus({ preventScroll: true });
       const top = reply.getBoundingClientRect().top; if (top < 70 || top > innerHeight * 0.6) { const y = Math.round(top + scrollY - 90); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); }

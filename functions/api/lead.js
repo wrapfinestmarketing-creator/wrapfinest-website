@@ -3,6 +3,8 @@
 // same event id, so Meta counts it once but still sees it when the browser blocked the pixel.
 // Needs the secret META_CAPI_TOKEN (Cloudflare Pages > Settings > Variables and Secrets). Optional: META_TEST_CODE,
 // the code from Events Manager > Test events, while testing.
+// Also forwards every quote or order to the shop's app (CRM) when both WF_APP_URL (the app's /api/inbound address) and
+// WF_APP_KEY (made in the app under Integrations > Connections > Website) are set; with either missing it does nothing.
 const PIXEL_ID = '40239716079008640';
 const GRAPH = 'https://graph.facebook.com/v21.0';
 
@@ -20,11 +22,33 @@ function phPhone(p) {                                              // 0998 564 0
   return d.length >= 10 ? d : '';
 }
 
-export async function onRequestPost({ request, env }) {
-  if (!env.META_CAPI_TOKEN) return new Response(null, { status: 204 });   // not set up yet: the browser pixel still counts the lead
+const num = v => (Number(v) > 0 ? Math.round(Number(v)) : undefined);
+/** Sends the lead to the shop's app. Never throws: the visitor and the Meta event must not depend on it. */
+async function forwardToApp(b, env) {
+  try {
+    const kind = b.kind === 'order' ? 'order' : 'quote';
+    const items = Array.isArray(b.items) ? b.items.slice(0, 50).map(i => ({ name: clean(i?.name, 160), price: num(i?.price) ?? 0, qty: Math.max(1, Math.min(99, Number(i?.qty) || 1)) })) : undefined;
+    const u = b.utm && typeof b.utm === 'object' ? b.utm : {};
+    const body = {
+      type: 'website_lead', id: clean(b.event_id, 80) || crypto.randomUUID(), kind,
+      name: clean(b.name, 120), phone: clean(b.phone, 40), email: clean(b.email, 200), vehicle: clean(b.vehicle, 200),
+      services: clean(b.services, 300), value: num(b.value), message: clean(b.message, 2000),
+      ...(items?.length ? { items } : {}), page: clean(b.event_source_url, 500),
+      utm: { source: clean(u.source, 100), medium: clean(u.medium, 100), campaign: clean(u.campaign, 200), content: clean(u.content, 200), term: clean(u.term, 200), fbclid: clean(u.fbclid, 300) },
+    };
+    await fetch(env.WF_APP_URL, { method: 'POST', headers: { Authorization: `Bearer ${env.WF_APP_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch { /* the quote email is the backup */ }
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
+  const forward = !!(env.WF_APP_URL && env.WF_APP_KEY), meta = !!env.META_CAPI_TOKEN;
+  if (!forward && !meta) return new Response(null, { status: 204 });      // nothing set up yet: the browser pixel still counts the lead
   let b; try { b = await request.json(); } catch { return new Response('bad request', { status: 400 }); }
   const origin = request.headers.get('Origin') || '';
   if (origin && new URL(origin).host !== new URL(request.url).host) return new Response('forbidden', { status: 403 });
+  if (forward) { const p = forwardToApp(b, env); if (waitUntil) waitUntil(p); else await p; }
+  // test requests ("TEST" in the name) go to the app only, so they never reach Meta's data
+  if (!meta || /^\s*test\b/i.test(clean(b.name, 120))) return new Response(null, { status: 204 });
 
   const parts = clean(b.name, 120).toLowerCase().split(/\s+/).filter(Boolean);
   const user_data = {

@@ -13,7 +13,7 @@ Scroll-driven cinematic site for WrapFinest (Bacolor, Pampanga): paint protectio
 ## Ad tracking
 
 - `src/track.js`: the Meta Pixel (dataset "WrapFinest Website (Business)", 40239716079008640, owned by the wrapfinestph business; ad account 1579282513342630). It sends PageView, ViewContent per section, CustomizeProduct (finish, tint and Thermoshield X choices), AddToCart (accessories), Contact (phone, Messenger, email taps) and Lead (quote form). It also keeps the ad or link a visitor came from (utm tags, fbclid) and adds it to the quote email as "Came from". Off on localhost unless `?track`; `?notrack` turns it off anywhere.
-- `functions/api/lead.js`: Cloudflare Pages Function that sends each quote request to Meta's Conversions API as well, with the same event id, so a lead counts even when the browser blocks the pixel. Needs the secret `META_CAPI_TOKEN` in Cloudflare Pages; `META_TEST_CODE` sends to Meta's Test events while testing.
+- `functions/api/lead.js`: Cloudflare Pages Function that sends each quote request to Meta's Conversions API as well, with the same event id, so a lead counts even when the browser blocks the pixel. Needs the secret `META_CAPI_TOKEN` in Cloudflare Pages; `META_TEST_CODE` sends to Meta's Test events while testing. It also forwards each quote or order to the shop's app (CRM) when both secrets `WF_APP_URL` (the app's `/api/inbound` address) and `WF_APP_KEY` (made in the app under Integrations → Connections → Website) are set; with either missing it does nothing. A name that starts with "TEST" goes to the app only, never to Meta.
 - `public/privacy.html`: privacy notice; `public/_headers`: cache rules on Cloudflare Pages; `tools/trackcheck.cjs` tests the events with Meta stubbed out.
 
 ## Develop

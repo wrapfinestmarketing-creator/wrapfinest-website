@@ -235,7 +235,8 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
       if (!r.ok) throw new Error(String(r.status));
       const j = await r.json().catch(() => ({}));                   // FormSubmit answers 200 with success "false" before the address is activated
       if (String(j.success) === 'false') throw new Error(j.message || 'not sent');
-      lead({ name, phone, email, services: 'Tesla accessories order', vehicle: models, value: s.total, ids: s.lines.map(l => l.id) });
+      lead({ name, phone, email, services: 'Tesla accessories order', vehicle: models, value: s.total, ids: s.lines.map(l => l.id), kind: 'order',
+        items: s.lines.map(l => ({ name: l.label, price: l.price ?? 0, qty: l.qty })), message: [`Order ${ref}`, f.date.value && `Preferred install date: ${f.date.value}`, f.notes.value.trim()].filter(Boolean).join('\n') });
       ga('generate_lead', { currency: 'PHP', value: s.total, lead_source: 'accessory cart', transaction_id: ref, items: gaItems() });
       $('#cartDoneRef').textContent = ref; $('#cartDoneTotal').textContent = s.totalText;
       // the same order as a Messenger message, so the customer can also send it to our Page in one tap

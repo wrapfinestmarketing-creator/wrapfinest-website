@@ -83,18 +83,20 @@ document.addEventListener('click', e => {
 }, { capture: true });
 
 /* ---------- lead ---------- */
+/** The ad tags of the latest visit, for the shop's CRM. */
+const utmOf = v => v ? { source: v.utm_source, medium: v.utm_medium, campaign: v.utm_campaign, content: v.utm_content, term: v.utm_term, fbclid: v.fbclid } : undefined;
 const cookie = k => document.cookie.split('; ').find(c => c.startsWith(k + '='))?.split('=')[1];
 /**
  * A quote request: Lead in the browser and, on Cloudflare Pages, the same Lead sent from the server with the
  * contact details (hashed there) so Meta can match it to the person who saw the ad. Both carry one event id,
  * so Meta counts it once.
  */
-export function lead({ name, phone, email, services, vehicle, value, ids }) {
+export function lead({ name, phone, email, services, vehicle, value, ids, message, items, kind }) {
   if (off) return;
   const eventID = newEventId();
   track('Lead', { content_name: services, content_category: vehicle, currency: 'PHP', ...(value ? { value } : {}), ...(ids?.length ? { content_ids: ids, content_type: 'product' } : {}) }, eventID);
   if (/github\.io$/.test(location.hostname)) return;                // the server half runs on Cloudflare Pages only
   const body = { event_id: eventID, event_source_url: location.href.split('#')[0], fbp: cookie('_fbp'), fbc: cookie('_fbc') || ((readSource() || source).last.fbclid ? `fb.1.${Date.now()}.${(readSource() || source).last.fbclid}` : undefined),
-    name, phone, email, services, vehicle, value, ids };
+    name, phone, email, services, vehicle, value, ids, message, items, kind, utm: utmOf((readSource() || source).last) };
   try { fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch { /* best effort */ }
 }
