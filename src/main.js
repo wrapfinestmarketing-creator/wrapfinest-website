@@ -8,7 +8,7 @@ import { createTinter } from './tint.js';
 import { initShop } from './shop.js';
 import { createLightbox } from './lightbox.js';
 import manifest from './film-manifest.json';
-import { track, sectionView, lead, sourceText } from './track.js';
+import { track, sectionView, lead, sourceText, messengerUrl } from './track.js';
 import { sendForm, lateFailure } from './send.js';
 import { peso, PPF_FILMS, PPF_NOTE, GLASS_PRICES, TESLA_BUNDLES, replyGroups, replyText } from './offers.js';
 
@@ -488,7 +488,7 @@ $$('[data-lightbox]').forEach(g => {
   copy.addEventListener('click', async () => {
     const text = `Hi WrapFinest, I'd like to ask about these Tesla accessories:\n${shop.summary().text}`;
     try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied. Paste it in Messenger'; } catch { copy.textContent = 'Could not copy. Please send the form instead'; return; }
-    window.open(CONTACT.messenger, '_blank', 'noopener');
+    window.open(messengerUrl(CONTACT.messenger), '_blank', 'noopener');
   });
 })();
 $('#year').textContent = new Date().getFullYear();

@@ -74,10 +74,26 @@ const seen = new Set();
 /** ViewContent the first time a section of the site is reached. */
 export function sectionView(name) { if (!name || seen.has(name)) return; seen.add(name); track('ViewContent', { content_name: name, content_category: 'Website section' }); }
 
+/**
+ * Messenger link with a tag saying this chat began on the website and which ad or link brought the visitor here
+ * ("web.<source>.<campaign>"). Messenger hands the tag to the shop's app with the first message.
+ */
+export function messengerUrl(url) {
+  try {
+    const u = new URL(url, location.href); if (!/(^|\.)m\.me$/.test(u.hostname) || u.searchParams.has('ref')) return url;
+    const v = (readSource() || source).last || {};
+    const src = v.utm_source || (v.fbclid ? 'fb-ad' : v.gclid ? 'google-ad' : v.ttclid ? 'tiktok-ad' : v.ref ? v.ref.replace(/^www\./, '').split('.')[0] : 'direct');
+    const safe = t => String(t || '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    u.searchParams.set('ref', ['web', safe(src) || 'direct', safe(v.utm_campaign)].filter((x, i) => i < 2 || x).join('.'));
+    return u.toString();
+  } catch { return url; }
+}
+
 // any tap on a phone number, Messenger or email link is a Contact
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]'); if (!a) return;
   const h = a.getAttribute('href');
+  if (h.includes('m.me/')) a.setAttribute('href', messengerUrl(h));  // tag the chat as started from the website (and from which ad)
   const kind = h.startsWith('tel:') ? 'Phone' : h.includes('m.me/') ? 'Messenger' : h.startsWith('mailto:') ? 'Email' : h.includes('maps.app.goo.gl') || h.includes('google.com/maps') ? 'Directions' : '';
   if (kind) track(kind === 'Directions' ? 'FindLocation' : 'Contact', { content_name: kind });
 }, { capture: true });
