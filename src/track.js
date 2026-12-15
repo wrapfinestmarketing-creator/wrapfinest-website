@@ -113,7 +113,8 @@ const cookie = k => document.cookie.split('; ').find(c => c.startsWith(k + '='))
 export function lead({ name, phone, email, services, vehicle, value, ids, message, items, kind }) {
   if (off) return;
   const eventID = newEventId();
-  track('Lead', { content_name: services, content_category: vehicle, currency: 'PHP', ...(value ? { value } : {}), ...(ids?.length ? { content_ids: ids, content_type: 'product' } : {}) }, eventID);
+  // value and currency only together: Meta flags a currency without a value as broken price data
+  track('Lead', { content_name: services, content_category: vehicle, ...(value > 0 ? { value, currency: 'PHP' } : {}), ...(ids?.length ? { content_ids: ids, content_type: 'product' } : {}) }, eventID);
   if (/github\.io$/.test(location.hostname)) return;                // the server half runs on Cloudflare Pages only
   const body = { event_id: eventID, event_source_url: location.href.split('#')[0], fbp: cookie('_fbp'), fbc: cookie('_fbc') || ((readSource() || source).last.fbclid ? `fb.1.${Date.now()}.${(readSource() || source).last.fbclid}` : undefined),
     name, phone, email, services, vehicle, value, ids, message, items, kind, utm: utmOf((readSource() || source).last) };

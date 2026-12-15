@@ -75,8 +75,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     event_source_url: clean(b.event_source_url, 500) || undefined,
     user_data,
     custom_data: {
-      content_name: clean(b.services), content_category: clean(b.vehicle), currency: 'PHP',
-      ...(Number(b.value) > 0 ? { value: Math.round(Number(b.value)) } : {}),
+      content_name: clean(b.services), content_category: clean(b.vehicle),
+      ...(Number(b.value) > 0 ? { value: Math.round(Number(b.value)), currency: 'PHP' } : {}),
       ...(Array.isArray(b.ids) && b.ids.length ? { content_ids: b.ids.slice(0, 50).map(x => clean(String(x), 60)), content_type: 'product' } : {}),
     },
   };

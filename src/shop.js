@@ -50,7 +50,7 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
     if (c) c.qty = Math.min(MAX_QTY, c.qty + 1); else cart.push({ id, model, qty: 1 });
     save(); renderAll();
     const p = priceFor(a, model) || 0;
-    track('AddToCart', { content_name: `${a.name} (${modelLabel(model)})`, content_ids: [id], content_type: 'product', content_category: a.cat, value: p, currency: 'PHP' });
+    track('AddToCart', { content_name: `${a.name} (${modelLabel(model)})`, content_ids: [id], content_type: 'product', content_category: a.cat, ...(p > 0 ? { value: p, currency: 'PHP' } : {}) });
     ga('add_to_cart', { currency: 'PHP', value: p, items: [gaItem(a, model)], add_from: how });
     bump();
   }
@@ -60,7 +60,7 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
     if (qty <= 0) { cart = cart.filter(x => x !== c); ga('remove_from_cart', { currency: 'PHP', value: (priceFor(a, model) || 0) * before, items: [gaItem(a, model, before)] }); }
     else {
       c.qty = Math.min(MAX_QTY, qty);
-      if (c.qty > before) { track('AddToCart', { content_name: `${a.name} (${modelLabel(model)})`, content_ids: [id], content_type: 'product', value: priceFor(a, model) || 0, currency: 'PHP' }); ga('add_to_cart', { currency: 'PHP', value: priceFor(a, model) || 0, items: [gaItem(a, model)] }); }
+      if (c.qty > before) { track('AddToCart', { content_name: `${a.name} (${modelLabel(model)})`, content_ids: [id], content_type: 'product', ...(priceFor(a, model) > 0 ? { value: priceFor(a, model), currency: 'PHP' } : {}) }); ga('add_to_cart', { currency: 'PHP', value: priceFor(a, model) || 0, items: [gaItem(a, model)] }); }
       else if (c.qty < before) ga('remove_from_cart', { currency: 'PHP', value: priceFor(a, model) || 0, items: [gaItem(a, model)] });
     }
     save(); renderAll();
@@ -105,7 +105,7 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
   function openProduct(id) {
     const a = item(id); if (!a || !lightbox) return;
     const model = state.model, p = priceFor(a, model) || 0;
-    track('ViewContent', { content_name: `${a.name} (${modelLabel(model)})`, content_ids: [id], content_type: 'product', content_category: a.cat, value: p, currency: 'PHP' });
+    track('ViewContent', { content_name: `${a.name} (${modelLabel(model)})`, content_ids: [id], content_type: 'product', content_category: a.cat, ...(p > 0 ? { value: p, currency: 'PHP' } : {}) });
     ga('view_item', { currency: 'PHP', value: p, items: [gaItem(a, model)] });
     const panel = host => {
       const pr = priceFor(a, model), c = find(a.id, model), note = noteFor(a, model);
@@ -206,7 +206,7 @@ export function initShop({ base, onChange, lightbox, contact, lockScroll }) {
     const d = form.elements.date; d.min = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
     form.elements.name.focus({ preventScroll: true }); form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const s = summary();
-    track('InitiateCheckout', { content_ids: s.lines.map(l => l.id), content_type: 'product', num_items: s.count, value: s.total, currency: 'PHP' });
+    track('InitiateCheckout', { content_ids: s.lines.map(l => l.id), content_type: 'product', num_items: s.count, ...(s.total > 0 ? { value: s.total, currency: 'PHP' } : {}) });
     ga('begin_checkout', { currency: 'PHP', value: s.total, items: gaItems() });
   });
 
