@@ -158,11 +158,12 @@ if (!reducedMotion && !params.has('still')) {
 
 /* ---------------- finish studio ---------------- */
 const chipsEl = $('#finishChips'), swEl = $('#swatches'), blurbEl = $('#finishBlurb'), productEl = $('#finishProduct'), selInput = $('#formSelection');
-const sel = { finish: FINISHES[0], swatch: SWATCHES[0] };
+const sel = { finish: FINISHES[0], swatch: SWATCHES[0], touched: false };   // touched: the visitor picked a finish themselves
 const glassCfg = {};                                             // the glass configurators by step: tint, armor
 function updateSelectionField() {
-  const f = sel.finish.swatches ? `${sel.finish.label}: ${sel.swatch.name}` : `${sel.finish.label} (${sel.finish.product})`;
-  selInput.value = [f, ...Object.values(glassCfg).map(g => g.summary()).filter(Boolean)].join(' · ');
+  // only what the visitor actually chose goes in the field; the studio's starting finish is not a choice
+  const f = !sel.touched ? '' : sel.finish.swatches ? `${sel.finish.label}: ${sel.swatch.name}` : `${sel.finish.label} (${sel.finish.product})`;
+  selInput.value = [f, ...Object.values(glassCfg).map(g => g.summary())].filter(Boolean).join(' · ');
 }
 function applyFinish() {
   const f = sel.finish;
@@ -172,8 +173,8 @@ function applyFinish() {
   $$('.swatch', swEl).forEach(c => c.setAttribute('aria-checked', String(c.dataset.name === sel.swatch.name)));
   updateSelectionField(); onScroll();
 }
-FINISHES.forEach(f => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.role = 'radio'; b.dataset.id = f.id; b.textContent = f.label; b.setAttribute('aria-checked', 'false'); b.onclick = () => { sel.finish = f; if (f.swatches && !ctx.spin) film?.preload(SWATCHES.map(s => s.still)); applyFinish(); track('CustomizeProduct', { content_name: 'Finish Studio', content_ids: [f.id] }); }; chipsEl.append(b); });
-SWATCHES.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.role = 'radio'; b.dataset.name = s.name; b.title = s.name; b.setAttribute('aria-label', s.name); b.style.setProperty('--c', s.color); b.onpointerenter = () => { if (!ctx.spin) film?.loadStill(s.still); }; b.onclick = () => { sel.swatch = s; applyFinish(); track('CustomizeProduct', { content_name: 'Finish Studio', content_ids: [s.name] }); }; swEl.append(b); });
+FINISHES.forEach(f => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.role = 'radio'; b.dataset.id = f.id; b.textContent = f.label; b.setAttribute('aria-checked', 'false'); b.onclick = () => { sel.finish = f; sel.touched = true; if (f.swatches && !ctx.spin) film?.preload(SWATCHES.map(s => s.still)); applyFinish(); track('CustomizeProduct', { content_name: 'Finish Studio', content_ids: [f.id] }); }; chipsEl.append(b); });
+SWATCHES.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.role = 'radio'; b.dataset.name = s.name; b.title = s.name; b.setAttribute('aria-label', s.name); b.style.setProperty('--c', s.color); b.onpointerenter = () => { if (!ctx.spin) film?.loadStill(s.still); }; b.onclick = () => { sel.swatch = s; sel.touched = true; applyFinish(); track('CustomizeProduct', { content_name: 'Finish Studio', content_ids: [s.name] }); }; swEl.append(b); });
 $$('.chip', chipsEl)[0].setAttribute('aria-checked', 'true');
 $('#quoteFinish').addEventListener('click', () => prefillService(sel.finish.service));
 
@@ -320,7 +321,7 @@ function createGlassConfig({ step, films, start, label, mixed, simpleIntro, simp
     updateSelectionField(); glide(jump);
   }
   function summary() {
-    if (!alwaysQuote && !g.touched) return '';
+    if (!g.touched) return '';
     const list = GLASS.map(x => g.film[x.id]);
     return `${quote} ` + (list.every(t => t === list[0]) ? `${list[0].vlt}% VLT on all glass` : GLASS.map(x => `${x.name} ${g.film[x.id].vlt}%`).join(', '));
   }
@@ -439,7 +440,7 @@ function replyHtml({ name, vehicle, services, selection }) {
     e.preventDefault(); status.className = 'form__status'; status.textContent = '';
     let ok = true;
     $$('[required]', form).forEach(i => { const bad = !i.value.trim(); i.setAttribute('aria-invalid', String(bad)); if (bad) ok = false; });
-    const email = form.elements.email; if (email.value && !/^\S+@\S+\.\S+$/.test(email.value)) { email.setAttribute('aria-invalid', 'true'); ok = false; } else email.removeAttribute('aria-invalid');
+    const email = form.elements.email; if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) { email.setAttribute('aria-invalid', 'true'); ok = false; } else email.removeAttribute('aria-invalid');
     if (!ok) { status.classList.add('is-err'); status.textContent = 'Please fill in your name, mobile number and car.'; $('[aria-invalid="true"]', form)?.focus(); return; }
     if (form.elements._honey.value) return;
     const fd = new FormData(form), services = fd.getAll('services').join(', ') || 'Not specified';
