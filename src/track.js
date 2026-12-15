@@ -84,7 +84,10 @@ export function messengerUrl(url) {
     const v = (readSource() || source).last || {};
     const src = v.utm_source || (v.fbclid ? 'fb-ad' : v.gclid ? 'google-ad' : v.ttclid ? 'tiktok-ad' : v.ref ? v.ref.replace(/^www\./, '').split('.')[0] : 'direct');
     const safe = t => String(t || '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
-    u.searchParams.set('ref', ['web', safe(src) || 'direct', safe(v.utm_campaign)].filter((x, i) => i < 2 || x).join('.'));
+    // 4th part: the Facebook ad-click id, so a sale closed in this chat can be reported back to Meta against the ad
+    const click = /^[A-Za-z0-9_-]{8,180}$/.test(v.fbclid || '') ? v.fbclid : '';
+    const parts = ['web', safe(src) || 'direct', safe(v.utm_campaign) || (click ? '-' : ''), click];
+    u.searchParams.set('ref', parts.filter((x, i) => i < 2 || x).join('.'));
     return u.toString();
   } catch { return url; }
 }

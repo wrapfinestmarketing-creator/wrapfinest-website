@@ -24,7 +24,7 @@ function phPhone(p) {                                              // 0998 564 0
 
 const num = v => (Number(v) > 0 ? Math.round(Number(v)) : undefined);
 /** Sends the lead to the shop's app. Never throws: the visitor and the Meta event must not depend on it. */
-async function forwardToApp(b, env) {
+async function forwardToApp(b, env, request) {
   try {
     const kind = b.kind === 'order' ? 'order' : 'quote';
     const items = Array.isArray(b.items) ? b.items.slice(0, 50).map(i => ({ name: clean(i?.name, 160), price: num(i?.price) ?? 0, qty: Math.max(1, Math.min(99, Number(i?.qty) || 1)) })) : undefined;
@@ -34,6 +34,8 @@ async function forwardToApp(b, env) {
       name: clean(b.name, 120), phone: clean(b.phone, 40), email: clean(b.email, 200), vehicle: clean(b.vehicle, 200),
       services: clean(b.services, 300), value: num(b.value), message: clean(b.message, 2000),
       ...(items?.length ? { items } : {}), page: clean(b.event_source_url, 500),
+      // ad-click details, so the app can report the closed sale back to Meta (Conversions API) and Meta can match it to the ad
+      attrib: { fbp: clean(b.fbp, 200), fbc: clean(b.fbc, 400), ip: clean(request?.headers.get('CF-Connecting-IP') || '', 64), ua: clean(request?.headers.get('User-Agent') || '', 400) },
       utm: { source: clean(u.source, 100), medium: clean(u.medium, 100), campaign: clean(u.campaign, 200), content: clean(u.content, 200), term: clean(u.term, 200), fbclid: clean(u.fbclid, 300) },
     };
     const r = await fetch(env.WF_APP_URL, { method: 'POST', headers: { Authorization: `Bearer ${env.WF_APP_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -48,7 +50,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch { return new Response('bad request', { status: 400 }); }
   const origin = request.headers.get('Origin') || '';
   if (origin && new URL(origin).host !== new URL(request.url).host) return new Response('forbidden', { status: 403 });
-  if (forward) { const p = forwardToApp(b, env); if (waitUntil) waitUntil(p); else await p; }
+  if (forward) { const p = forwardToApp(b, env, request); if (waitUntil) waitUntil(p); else await p; }
   // test requests ("TEST" in the name) go to the app only, so they never reach Meta's data
   if (!meta || /^\s*test\b/i.test(clean(b.name, 120))) return new Response(null, { status: 204 });
 
