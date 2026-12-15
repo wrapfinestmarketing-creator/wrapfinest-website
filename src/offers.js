@@ -27,7 +27,7 @@ export const PPF_FILMS = [
     good: ['Lowest price on day one'],
     bad: ['Can turn yellow, crack or peel in a few years of Philippine sun', 'Visible lift lines and edges on corners', 'Needs a separate ceramic coating, so more cost and more upkeep', 'Removal can leave glue on the paint'] },
   { id: 'a75', name: 'F1 Apex 75', short: 'Apex 75', ours: true, tag: 'Real protection at the entry price',
-    price: { sedan: 100000, suv: 100000, lsuv: 130000 },
+    price: { sedan: 100000, suv: 120000, lsuv: 130000 },
     material: 'Aliphatic TPU', thickness: '7.5 mil (190 µm)', coating: 'Built in', warranty: '8 years',
     white: 'ok', dark: 'ok', scores: { gloss: 3, edges: 3, clear: 4, heat: 3, impact: 3, coat: 5 },
     good: ['Built-in coating layer, so no ceramic coating is needed', 'Same anti-yellowing value as Apex 85, so it is fine on white cars', 'Our lowest price for a full car'],
